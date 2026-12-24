@@ -1,6 +1,4 @@
-# Python program to count words
-
-#!/usr/bin/env/phython3
+#!/usr/bin/env python3
 """Print the most common words in a text file."""
 
 
@@ -27,7 +25,8 @@ def parse_arguments():
 
     parser.add_argument(
         "file_path",
-     help="Path to the text file"
+        nargs="?",
+         help="Path to the text file"
     )
 
     parser.add_argument(
@@ -39,29 +38,29 @@ def parse_arguments():
 
     parser.add_argument(
         "--exclude",
-        nargs="*",
-        default=[],
-        help="Additional words to exclude"
+        default=" ",
+        help="Comma-separated words to exclude"
     )
 
     args = parser.parse_args()
 
-# Validate number
-    if args.number <=0:
+    # Validate number
+    if args.number <= 0:
         parser.error("Number must be greater than zero")
 
     return args
 
 def read_file(file_path):
     """Read the contents of a text file"""
+    if file_path:
+        try:
+            with open(file_path, encoding="utf-8") as file:
+                return file.read()
+        except OSError as err:
+            raise SystemExit(f"Could not read file: {err}") 
 
-    try:
-        with open(file_path, "r",  encoding="utf-8") as file:
-            return file.read()
-
-    except OSError as err:
-        raise SystemExit(f"Could not read file: {err}") 
-
+    else:
+        return sys.stdin.read()
 
 def count_words(text, stop_words):
     """Extract and count words, excluding stop words."""
@@ -81,9 +80,11 @@ def main():
     """Run the word_count program."""
     args = parse_arguments()
 
-    # Combine default and user-supplied stop sords
+    # Combine default and user-supplied stop words
     stop_words = STOP_WORDS | {
-        word.lower() for word in args.exclude
+        word.strip().lower()
+        for word in args.exclude.split(",")
+        if word.strip()
     }
 
     # Read file
@@ -97,9 +98,9 @@ def main():
 
 
     for word, count in word_counts.most_common(args.number):
-         print(f"{word}: {count}")
+        print(f"{word}: {count}")
 
-    print(f"\nTotal words analyzed: {total_words}")
+    print(f"\nTotal words excluding stop words: {total_words}")
 
 
 if __name__ == "__main__":
