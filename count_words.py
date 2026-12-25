@@ -77,7 +77,7 @@ def read_file(file_path):
 def count_words(text, stop_words):
     """Extract and count words, excluding stop words."""
 
-    words = re.findall(r"[a-z]+(?:['-][a-z]+)*", text.lower())
+    words = re.findall(r"[a-z]+(?:['’-][a-z]+)*", text.lower())
 
     filtered_words = [word for word in words if word not in stop_words]
 
