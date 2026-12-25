@@ -5,6 +5,7 @@ import argparse
 import re
 import sys
 from collections import Counter
+from dataclasses import dataclass
 
 # Common words to exclude
 STOP_WORDS = {
@@ -27,6 +28,12 @@ STOP_WORDS = {
     "be",
     "as",
 }
+
+
+@dataclass
+class WordStats:
+    counts: Counter[str]
+    total: int
 
 
 # Set up command-line arguments
@@ -74,14 +81,15 @@ def read_file(file_path):
         return sys.stdin.read()
 
 
-def count_words(text, stop_words):
+def count_words(text: str, stop_words: set[str]) -> WordStats:
     """Extract and count words, excluding stop words."""
-
+    text = text.replace("\u2019", "'")
     words = re.findall(r"[a-z]+(?:['’-][a-z]+)*", text.lower())
 
     filtered_words = [word for word in words if word not in stop_words]
 
-    return Counter(filtered_words), len(filtered_words)
+    # return Counter(filtered_words), len(filtered_words)
+    return WordStats(counts=Counter(filtered_words), total=len(filtered_words))
 
 
 def main():
@@ -97,15 +105,17 @@ def main():
     text = read_file(args.file_path)
 
     # Count words
-    word_counts, total_words = count_words(text, stop_words)
+    # word_counts, total_words = count_words(text, stop_words)
+
+    stats = count_words(text, stop_words)
 
     # Display results
     print(f"\nTop {args.number} most common words:\n")
 
-    for word, count in word_counts.most_common(args.number):
+    for word, count in stats.counts.most_common(args.number):
         print(f"{word}: {count}")
 
-    print(f"\nTotal words excluding stop words: {total_words}")
+    print(f"\nTotal words excluding stop words: {stats.total}")
 
 
 if __name__ == "__main__":

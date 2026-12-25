@@ -14,34 +14,33 @@ from count_words import count_words
     ],
 )
 def test_total_words(text, expected_total):
-    _, total = count_words(text, stop_words=set())
-    assert total == expected_total
+    stats = count_words(text, stop_words=set())
+    assert stats.total == expected_total
 
 
 def test_counts_words_case_insensitively():
-    counts, total = count_words("Cat cat CAT dog", stop_words=set())
-    assert counts["cat"] == 3
-    assert total == 4
+    stats = count_words("Cat cat CAT dog", stop_words=set())
+    assert stats.counts["cat"] == 3
+    assert stats.total == 4
 
 
 def test_stop_words_are_excluded():
-    counts, total = count_words("the cat and the dog", stop_words={"the", "and"})
-    assert "the" not in counts
-    assert total == 2
+    stats = count_words("the cat and the dog", stop_words={"the", "and"})
+    assert "the" not in stats.counts
+    assert stats.total == 2
 
 
 def test_count_contractions():
-    counts, total = count_words("Don't maxwell DON'T donut don’t", stop_words=set())
-    assert counts["don't"] == 2
-    assert "don" not in counts
-    assert "t" not in counts
-    assert total == 5
+    stats = count_words("Don't maxwell DON'T donut don’t", stop_words=set())
+    assert stats.counts["don't"] == 3
+    assert "don" not in stats.counts
+    assert "t" not in stats.counts
+    assert stats.total == 5
 
 
 def test_count_hyphens():
-    counts, total = count_words("Well-Meaning WELL-MEaning Your meaning", stop_words=set())
-    assert counts["well-meaning"] == 2
-    assert counts["meaning"] == 1
-    assert "well" not in counts
-    assert total == 4
-
+    stats = count_words("Well-Meaning WELL-MEaning Your meaning", stop_words=set())
+    assert stats.counts["well-meaning"] == 2
+    assert stats.counts["meaning"] == 1
+    assert "well" not in stats.counts
+    assert stats.total == 4
