@@ -1,13 +1,13 @@
 import pytest
 
-from count_words import count_words
+from word_count import count_words
 
 
 @pytest.mark.parametrize(
     "text, expected_total",
     [
         ("", 0),  # empty input
-        ("  \n\t ", 0),  # only whitepsace
+        ("  \n\t ", 0),  # only whitespace
         ("123 456 !!!", 0),  # no letters
         ("hello, world! hello.", 3),  # punctuation is ignored
         ("-- dashes -- everywhere --", 2),  # stray dashes aren't words
